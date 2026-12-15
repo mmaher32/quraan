@@ -486,7 +486,7 @@ export default function App() {
   const hasNext = currentId < MAX[route.kind]
 
   const navBtn = slim
-    ? 'group flex max-w-[48%] items-center gap-1.5 rounded-full px-2.5 py-2 text-sm transition hover:text-accent disabled:pointer-events-none disabled:opacity-0'
+    ? 'group flex max-w-[48%] items-center gap-1.5 px-1 py-2 text-sm transition hover:text-accent disabled:pointer-events-none disabled:opacity-0'
     : 'group flex max-w-[48%] items-center gap-2 rounded-full border border-line bg-bg-2/70 px-3 py-2 text-sm transition hover:border-accent/60 hover:bg-accent-soft disabled:pointer-events-none disabled:opacity-0 sm:px-4'
 
   return (

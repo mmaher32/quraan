@@ -60,7 +60,6 @@ import java.util.concurrent.atomic.AtomicLong;
 // tafsir al-Muyassar is bundled whole.
 public class MainActivity extends Activity {
     private WebView web;
-    private FrameLayout root;
     private View offline;
     private String host, home;
     private volatile boolean local;      // this page load is served from the APK
@@ -82,7 +81,7 @@ public class MainActivity extends Activity {
         extDir.mkdirs();
         applyRotation(getSharedPreferences("screen", MODE_PRIVATE).getString("rotation", "auto"));
 
-        root = new FrameLayout(this);
+        FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#0B0D10"));
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
@@ -159,26 +158,6 @@ public class MainActivity extends Activity {
         if (!online()) new Thread(this::apiPort).start(); // start the offline API before the page asks
         if (saved != null) web.restoreState(saved);
         else web.loadUrl(deepLink(getIntent()));
-    }
-
-    @SuppressWarnings("deprecation")
-    private void paintBars(int c, boolean light) {
-        root.setBackgroundColor(c);
-        getWindow().getDecorView().setBackgroundColor(c);
-        getWindow().setStatusBarColor(c);
-        getWindow().setNavigationBarColor(c);
-        if (android.os.Build.VERSION.SDK_INT >= 30) {
-            android.view.WindowInsetsController w = getWindow().getInsetsController();
-            if (w != null) {
-                int m = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                w.setSystemBarsAppearance(light ? m : 0, m);
-            }
-        } else {
-            View d = getWindow().getDecorView();
-            int f = d.getSystemUiVisibility() & ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | 0x10);
-            if (light) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (android.os.Build.VERSION.SDK_INT >= 26 ? 0x10 : 0);
-            d.setSystemUiVisibility(f);
-        }
     }
 
     // ---------- offline serving ----------
@@ -422,14 +401,6 @@ public class MainActivity extends Activity {
             getSharedPreferences("screen", MODE_PRIVATE).edit().putString("rotation", m).apply();
             final String mode = m;
             runOnUiThread(() -> applyRotation(mode));
-        }
-
-        // the page's colour for the status and navigation bars, so they blend into it (dark or light icons to match)
-        @JavascriptInterface
-        public void setBars(String hex, boolean light) {
-            final int c;
-            try { c = Color.parseColor(hex); } catch (Exception e) { return; }
-            runOnUiThread(() -> paintBars(c, light));
         }
 
         @JavascriptInterface

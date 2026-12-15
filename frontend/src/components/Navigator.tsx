@@ -113,13 +113,13 @@ export default function Navigator({ tab: initial = 'surah', tabs, menu, surahs, 
   const shownNotes = !nq ? notes : notes.filter(n => normalizeArabic(n.text).includes(nq) || normalizeArabic(surahs[n.s - 1]?.name ?? '').includes(nq))
 
   const tabBtn = (t: Tab, label: string, count?: number) => (
-    <button onClick={() => setTab(t)} key={t} className={`rounded-lg border px-1.5 py-1.5 text-xs font-medium whitespace-nowrap transition ${tab === t ? 'border-accent/45 bg-accent-soft text-accent' : 'border-line/70 text-muted hover:border-accent/35 hover:text-ink'}`}>
+    <button onClick={() => setTab(t)} className={`flex-1 shrink-0 rounded-lg px-1.5 py-1.5 text-xs max-[479px]:basis-[30%] font-medium whitespace-nowrap transition ${tab === t ? 'bg-accent-soft text-accent' : 'text-muted hover:text-ink'}`}>
       {label}{count ? <span className="mr-1 text-[11px] tabular-nums opacity-70">({toArabicDigits(count)})</span> : null}
     </button>
   )
   const navRow = 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-right transition hover:bg-accent-soft'
   const menuRow = 'flex min-h-12 w-full items-center gap-3.5 px-5 py-3 text-right transition hover:bg-accent-soft/60 active:bg-accent-soft'
-  const secBand = 'mx-3 my-2 rounded-lg border border-line/60 bg-bg/55 px-4 py-2 text-xs font-medium text-muted'
+  const secBand = 'border-y border-line/60 bg-bg/55 px-5 py-2 text-xs font-medium text-muted'
   const run = (fn: () => void) => () => { onClose(); fn() }
   const goHash = (hash: string) => () => { onClose(); location.hash = hash }
 
@@ -184,19 +184,9 @@ export default function Navigator({ tab: initial = 'surah', tabs, menu, surahs, 
 
         {/* Section switcher tabs */}
         <div className="px-4 pb-3">
-          {(() => {
-            // three per row, a thin line between the rows, and room around each so its frame shows
-            const all = [menu && tabBtn('menu', 'القائمة'), tabBtn('surah', 'السور'), tabBtn('juz', 'الأجزاء'), showMarksTab && tabBtn('marks', 'العلامات'), tabs.notes && tabBtn('notes', 'الملاحظات'), menu && tabBtn('features', 'المميزات')].filter(Boolean)
-            const rows = [all.slice(0, 3), all.slice(3)].filter(r => r.length)
-            return (
-              <div className="rounded-xl border border-line bg-bg p-1.5">
-                {rows.map((r, i) => <div key={i}>
-                  {i > 0 && <div className="my-1.5 h-px bg-line/80" />}
-                  <div className="grid grid-cols-3 gap-1.5">{r}</div>
-                </div>)}
-              </div>
-            )
-          })()}
+          <div className="flex flex-wrap gap-0.5 rounded-xl border border-line bg-bg p-0.5">
+            {menu && tabBtn('menu', 'القائمة')}{tabBtn('surah', 'السور')}{tabBtn('juz', 'الأجزاء')}{showMarksTab && tabBtn('marks', 'العلامات')}{tabs.notes && tabBtn('notes', 'الملاحظات')}{menu && tabBtn('features', 'المميزات')}
+          </div>
           {(tab === 'surah' || tab === 'notes') && (
             <input ref={input} value={q} onChange={e => setQ(e.target.value)} placeholder={tab === 'surah' ? 'ابحث باسم السورة أو رقمها' : 'ابحث في الملاحظات'}
               className="mt-3 w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none placeholder:text-muted/70 focus:border-accent" />

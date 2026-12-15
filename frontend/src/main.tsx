@@ -5,11 +5,9 @@ import App from './App.tsx'
 import UpdateNotice from './components/UpdateNotice'
 import Intro from './components/Intro'
 import { ping } from './app'
-import { syncBars } from './bars'
 import ConfirmHost from './components/ConfirmDialog'
 
 ping()
-syncBars()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
