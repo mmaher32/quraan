@@ -155,18 +155,23 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (!online()) new Thread(this::apiPort).start(); // start the offline API before the page asks
+        if (testBuild() || !online()) new Thread(this::apiPort).start(); // start the offline API before the page asks
         if (saved != null) web.restoreState(saved);
         else web.loadUrl(deepLink(getIntent()));
     }
 
     // ---------- offline serving ----------
 
+    // a test build always serves its bundled site, so it shows the branch it was built from, not the live site
+    private boolean testBuild() {
+        return getPackageName().endsWith(".test");
+    }
+
     private WebResourceResponse intercept(WebResourceRequest r) throws Exception {
         Uri u = r.getUrl();
         String h = u.getHost(), path = u.getPath() == null ? "/" : u.getPath();
         if (host.equals(h)) {
-            if (r.isForMainFrame()) local = siteDown || !online();
+            if (r.isForMainFrame()) local = testBuild() || siteDown || !online();
             if (path.startsWith("/api/")) return local || !online() ? localApi(r) : null;
             return local ? asset(path) : null;
         }

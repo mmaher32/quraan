@@ -1,0 +1,52 @@
+name: Test APK
+
+on:
+  push:
+    branches: ['claude/apk-**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: current }
+      - name: SDK
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+      - name: Site and offline API
+        run: |
+          (cd frontend && npm ci && npm run build)
+          cd android
+          rm -rf app/src/main/assets/web app/src/main/jniLibs
+          mkdir -p app/src/main/assets/web
+          rsync -a --exclude quraan.apk ../frontend/dist/ app/src/main/assets/web/
+          for abi in arm64-v8a:arm64 armeabi-v7a:arm; do
+            mkdir -p "app/src/main/jniLibs/${abi%%:*}"
+            (cd .. && CGO_ENABLED=0 GOOS=linux GOARCH="${abi##*:}" GOARM=7 go build -trimpath -ldflags="-s -w" \
+              -o "android/app/src/main/jniLibs/${abi%%:*}/libquraanapi.so" ./backend/offline)
+          done
+          [ -f app/src/main/assets/tafsir-16.json ] || (cd .. && node scripts/fetch-tafsir.mjs 16)
+      - name: Build release APK (installs next to the real app)
+        working-directory: android
+        run: gradle --no-daemon -q assembleRelease
+      - name: Publish as a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="test-${GITHUB_SHA::7}"
+          cp android/app/build/outputs/apk/release/app-release.apk quraan-test.apk
+          gh release create "$tag" quraan-test.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Test APK $tag" --notes "Test build of ${GITHUB_REF_NAME} (feat/reader-ui-polish)."
