@@ -179,6 +179,9 @@ const LINED: Record<string, string> = { '17:107:16': '1.145em', '17:107:17': '1.
 // A word of the 1421H print whose font gives it less width than its drawing takes (وَقَالُوا۟, page 146): it ran out past the
 // line's edge → the width it lacks
 const NARROW: Record<string, string> = { '6:138:1': '0.35em' }
+// A word drawn over the long tail of the one before it (the nun of ٱلرَّحْمَـٰنِ in the first verse): the space the page puts
+// between its words brought the dots of its ya down on the end of that tail → how much nearer it stands
+const NEARER: Record<string, string> = { '1:1:4': '-0.15em' }
 
 // The size the print's lines are fitted to at 100 % (the fit in MushafPage), in cqw, for a page whose text is enlarged and
 // has no lines to measure: the zoom is counted from the size the reader sees at 100 %. The numbers are the page's paddings.
@@ -348,6 +351,7 @@ function MushafPage({ page, surahs, width, height, air = 0, scope, zoom = 1, aut
     const lined = hasG && mushaf === 'v1' && !w.c ? LINED[`${w.s}:${w.a}:${w.p}`] : undefined
     if (lined) style['--cut'] = lined
     if (font && mushaf === 'v2') style.paddingInlineStart = NARROW[`${w.s}:${w.a}:${w.p}`]
+    if (font && (mushaf === 'v2' || mushaf === 'v4')) style.marginInlineStart = NEARER[`${w.s}:${w.a}:${w.p}`]
     return <span key={key} data-w={w.t} data-v={`${w.s}:${w.a}`} data-p={w.p} style={style}
       className={`q-word ${out(w) ? 'opacity-25' : ''} ${isHl(w) ? 'q-hl' : ''} ${hc ? 'q-hc' : ''} ${found(w)} ${cls} ${rc} ${focusOf(w)} ${edge} ${hasQ ? 'q-qiraa' : ''} ${hasG ? (mushaf === 'v4' ? 'q-gharib-v4' : 'q-gharib') : ''} ${lined ? 'q-lined' : ''} ${mushaf === 'v4' && w.s === 40 && w.a === 77 && w.p === 5 ? 'q-nowidth' : ''}`}>
       {text}

@@ -81,16 +81,25 @@ export default function QiraatModal({ surahs }: { surahs: Surah[] }) {
   const nuwayri = split(entry?.n, entry?.nm, data?.nuwayri)
   const easy = split(entry?.e, entry?.em, data?.easy)
 
-  const playRiwayah = (path: string) => {
+  const urlOf = (path: string) => (path.startsWith('http') ? path : `${data?.audioBase ?? ''}${path}`)
+  const playRiwayah = (path: string, nextPath?: string) => {
     if (!data) return
-    const url = path.startsWith('http') ? path : `${data.audioBase}${path}`
+    const url = urlOf(path)
     if (playingAudio === url) { stopAudio(); return }
     stopAudio()
     pauseRecitation() // or both would be heard
     const a = new Audio(url)
     audioRef.current = a
     setPlayingAudio(url)
-    a.onended = () => { if (audioRef.current === a) stopAudio() }
+    // fetched while the first verse is heard, so the second follows it at once
+    const next = nextPath ? new Audio(urlOf(nextPath)) : null
+    if (next) next.preload = 'auto'
+    a.onended = () => {
+      if (audioRef.current !== a) return
+      if (!next || a.src === next.src) { stopAudio(); return }
+      a.src = next.src // in the same element: a phone's browser lets a new one play only on a tap
+      a.play().catch(() => { if (audioRef.current === a) stopAudio() })
+    }
     a.onerror = () => { if (audioRef.current === a) stopAudio() }
     a.play().catch(() => stopAudio())
   }
@@ -154,12 +163,12 @@ export default function QiraatModal({ surahs }: { surahs: Surah[] }) {
             <div className="space-y-4">
               {/* Faces of Qira'at */}
               {currentWord && <div className="space-y-2.5">
-                {currentWord[3].map(([faceText, rawiIds, audio, audioRawi], fi) => {
-                  const fullUrl = audio ? (audio.startsWith('http') ? audio : `${data.audioBase}${audio}`) : ''
+                {currentWord[3].map(([faceText, rawiIds, audio, audioRawi, nextAudio], fi) => {
+                  const fullUrl = audio ? urlOf(audio) : ''
                   const isPlaying = !!fullUrl && playingAudio === fullUrl
                   const readers = formatReaders(rawiIds)
                   const audioBy = audioRawi != null ? data.rawis[audioRawi]?.[0] : ''
-                  const audioLabel = `استماع للآية كاملة برواية ${audioBy || 'هذا الوجه'}`
+                  const audioLabel = `استماع ${nextAudio ? 'للآيتين' : 'للآية كاملة'} برواية ${audioBy || 'هذا الوجه'}`
                   return (
                     <div key={fi} className="rounded-2xl border border-line/80 bg-bg/55 p-3.5">
                       <div className="flex items-start justify-between gap-2">
@@ -171,7 +180,7 @@ export default function QiraatModal({ surahs }: { surahs: Surah[] }) {
                           )}
                         </p>
                         {audio && (
-                          <button onClick={() => playRiwayah(audio)} aria-label={isPlaying ? 'إيقاف' : audioLabel} title={audioLabel}
+                          <button onClick={() => playRiwayah(audio, nextAudio)} aria-label={isPlaying ? 'إيقاف' : audioLabel} title={audioLabel}
                             className={`grid size-8 shrink-0 place-items-center rounded-full transition ${isPlaying ? 'bg-accent text-bg' : 'bg-accent-soft text-accent hover:bg-accent hover:text-bg'}`}>
                             <SvgIcon d={isPlaying ? 'M7 6h3v12H7zM14 6h3v12h-3z' : 'M8 5v14l11-7z'} className="size-3.5" />
                           </button>
