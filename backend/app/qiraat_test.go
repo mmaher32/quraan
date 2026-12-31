@@ -52,3 +52,44 @@ func TestPageQiraat(t *testing.T) {
 		}
 	}
 }
+
+// a reading joined to the next verse has the recordings of both; two of the 18 places have none that is heard (qiraat-wasl.mjs)
+func TestQiraatNextAudio(t *testing.T) {
+	r := httptest.NewRecorder()
+	Handler().ServeHTTP(r, httptest.NewRequest("GET", "/api/qiraat/1", nil))
+	places := 0
+	for k, v := range qiraatData.V {
+		var words [][]json.RawMessage
+		if err := json.Unmarshal(v.W, &words); err != nil {
+			t.Fatal(k, err)
+		}
+		joined := false
+		for _, w := range words {
+			var faces [][]any
+			if err := json.Unmarshal(w[3], &faces); err != nil {
+				t.Fatal(k, err)
+			}
+			for _, f := range faces {
+				if len(f) > 4 {
+					joined = true
+				}
+				if k != "1:3" && k != "1:4" {
+					continue
+				}
+				want := map[any]string{"288/001003.mp3": "288/001004.mp3", "277/001003.mp3": "277/001004.mp3"}
+				if len(f) == 2 { // السوسي stops between the two, and his idgham is not heard
+					continue
+				}
+				if len(f) != 5 || f[4] != want[f[2]] {
+					t.Errorf("%s: %v", k, f)
+				}
+			}
+		}
+		if joined {
+			places++
+		}
+	}
+	if places != 32 {
+		t.Errorf("%d verses have a reading joined to another, not 32", places)
+	}
+}

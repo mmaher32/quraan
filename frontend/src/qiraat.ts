@@ -5,7 +5,8 @@ import { getSettings } from './settings'
 // Qira'at (القراءات المتواترة) + Tawjih (توجيه مبسّط، حجة القراءات لابن زنجلة، شرح طيبة النشر للنويري), fetched per page only when the opt-in feature is on.
 
 // audio: the whole verse from the recorded mushaf of audioRawi, a rawi who reads only this face of the word
-export type QiraaFace = [text: string, rawiIds: number[], audio?: string, audioRawi?: number]
+// nextAudio: his next verse, for a word that is joined to it («الرَّحِيمِ مَالِكِ»): the reading is heard only with both
+export type QiraaFace = [text: string, rawiIds: number[], audio?: string, audioRawi?: number, nextAudio?: string]
 export type QiraaWord = [pos: number, len: number, wordText: string, faces: QiraaFace[]]
 // t / n / e: tawjih texts (ابن زنجلة / النويري / the simplified one) attached to the verse; tm / nm / em: for each of them, the indexes of the
 // verse's words it actually discusses (empty: it names none of them)

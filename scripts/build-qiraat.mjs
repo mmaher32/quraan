@@ -10,6 +10,7 @@ import path from 'node:path'
 import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
 import { fillRawis } from './qiraat-fill.mjs'
+import { addNextAudio } from './qiraat-wasl.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const AUDIO_PREFIX = 'https://files.quranpedia.net/recitations/'
@@ -962,6 +963,7 @@ const SOURCES = [
 ]
 
 fillRawis(vMap, rawis)
+addNextAudio(vMap, rawis)
 const outPath = path.join(root, 'backend/app/data/qiraat.json')
 fs.writeFileSync(
   outPath,
